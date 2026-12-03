@@ -16,7 +16,7 @@ class ROPACPreprocesser:
         self.framework = framework
 
     def fit_transform(
-        self, data: Union[pd.DataFrame, np.ndarray], dataTypes, classIndex=-1
+        self, data: Union[pd.DataFrame, np.ndarray], dataTypes, classIndex
     ):
         """Preprocesses the dataset by replacing nominal values with dummy variables.
         Converts to torch bool tensors and returns the dataset. All numerical values are discretized
