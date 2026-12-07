@@ -306,13 +306,49 @@ class ROPAC:
         print(
             f"\nFinal Rules ({len(self._final_rules_if)} total): (if --> then (label) | fitness)"
         )
-        for i in range(len(self._final_rules_if)):
-            print(
-                f"\t{np.array2string(self._final_rules_if[i].astype(int), separator='')} -->"
-                f" {np.array2string(self._final_rules_then[i].astype(int), separator='')}"
-                f" ({np.argmax(self._final_rules_then[i].astype(int))})"
-                f" | {self._fitnesses[i]}"
+
+        records = []
+
+        for i, (rule_if, rule_then) in enumerate(
+            zip(self._final_rules_if, self._final_rules_then)
+        ):
+            # All training samples matching this rule
+            covered = self._covered(self._X, rule_if)
+
+            coverage = covered.sum()
+
+            # Accuracy among all samples matching this rule
+            accuracy = (
+                np.mean(
+                    np.all(self._y[covered] == rule_then, axis=1)
+                ) * 100
+                if coverage > 0 else 0
             )
+
+            rule = (
+                f"{np.array2string(rule_if.astype(int), separator='')} --> "
+                f"{np.array2string(rule_then.astype(int), separator='')}"
+            )
+
+            fitness = self._fitnesses[i]
+            class_label = np.argmax(rule_then)
+
+            print(f"\nRule {i + 1}: {rule} (Class: {class_label})")
+            print(f"\tFitness: {fitness:.4f}")
+            print(f"\tCoverage: {coverage} ({coverage / len(self._X) * 100:.2f}%)")
+            print(f"\tAccuracy: {accuracy:.2f}%")
+
+            records.append({
+                "Rule": i + 1,
+                "IF_THEN": rule,
+                "Class": class_label,
+                "Fitness": fitness,
+                "Coverage": coverage,
+                "Coverage_Percent": coverage / len(self._X) * 100,
+                "Accuracy": accuracy
+            })
+
+        return records
 
     def _closest_match(self, X: np.ndarray) -> np.ndarray:
         """Find the closest matching rule to `X`
